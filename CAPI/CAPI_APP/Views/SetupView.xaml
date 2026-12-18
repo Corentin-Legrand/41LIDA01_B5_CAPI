@@ -46,6 +46,15 @@
             <RadioButton GroupName="Rule" Content="Médiane" Margin="0,4,0,0"
                          IsChecked="{Binding IsMedianRuleSelected}" />
 
+            <TextBlock Text="Chronomètre de discussion (facultatif)" FontWeight="Bold" Margin="0,20,0,4" />
+            <StackPanel Orientation="Horizontal">
+                <CheckBox Content="Relancer le vote automatiquement après" VerticalAlignment="Center"
+                          IsChecked="{Binding IsDiscussionTimerEnabled}" />
+                <ComboBox ItemsSource="{Binding DiscussionDurations}" SelectedItem="{Binding SelectedDiscussionDuration}"
+                          ItemStringFormat="{}{0:mm\:ss}" IsEnabled="{Binding IsDiscussionTimerEnabled}"
+                          Width="72" Margin="8,0,0,0" />
+            </StackPanel>
+
             <Button Content="Lancer la partie" Command="{Binding StartGameCommand}"
                     Margin="0,20,0,0" Padding="12,8" HorizontalAlignment="Left" />
             <TextBlock Text="La partie demande au moins deux joueurs." Margin="0,6,0,0" Foreground="Gray" />

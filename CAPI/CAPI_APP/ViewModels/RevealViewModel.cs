@@ -1,15 +1,18 @@
 using System.IO;
+using System.Windows.Threading;
 using CAPI_APP.Services;
 using CAPI_CORE;
 using CAPI_CORE.Rules;
 using CAPI_CORE.Storage;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CAPI_APP.ViewModels;
 
 /// <summary>
 /// Shows the card played by each player once the votes of the round are revealed,
-/// and the decision taken by the rule engine for the round.
+/// and the decision taken by the rule engine for the round. When the discussion time is limited,
+/// counts it down and starts the next round on its own once it is up.
 /// </summary>
 /// <remarks>
 /// Author: Corentin Legrand
@@ -18,6 +21,7 @@ public partial class RevealViewModel : InGameViewModel
 {
     private const string DefaultSaveFileName = "sauvegarde-capi.json";
     private const string DefaultExportFileName = "estimations-capi.json";
+    private static readonly TimeSpan CountDownInterval = TimeSpan.FromSeconds(1);
 
     private readonly GameSession session;
     private readonly Feature feature;
@@ -127,6 +131,17 @@ public partial class RevealViewModel : InGameViewModel
     }
 
     /// <summary>
+    /// Gets a value indicating whether a timer limits the discussion before the next round starts on its own.
+    /// </summary>
+    public bool HasDiscussionTimer { get; }
+
+    /// <summary>
+    /// Gets the discussion time left before the next round starts on its own.
+    /// </summary>
+    [ObservableProperty]
+    public partial TimeSpan RemainingDiscussionTime { get; private set; }
+
+    /// <summary>
     /// Occurs when the players move on to the next round.
     /// </summary>
     public event EventHandler? NextRoundRequested;
@@ -151,11 +166,35 @@ public partial class RevealViewModel : InGameViewModel
         isRevoteForQuestionMark = isRevote && questionMarkPlayerNames.Length > 0;
         isRevoteForCoffee = isRevote && GetPlayerNamesWhoPlayed(Card.CoffeeLabel).Any();
         isRevoteForDisagreement = isRevote && !isRevoteForQuestionMark && !isRevoteForCoffee;
+
+        if (session.DiscussionDuration is TimeSpan discussionDuration && !hasGameEnded)
+        {
+            HasDiscussionTimer = true;
+            StartDiscussionTimer(discussionDuration);
+        }
     }
 
     private IEnumerable<string> GetPlayerNamesWhoPlayed(string label)
     {
         return votes.Where(vote => vote.Value.Label == label).Select(vote => vote.Key.Name);
+    }
+
+    private void StartDiscussionTimer(TimeSpan duration)
+    {
+        DiscussionTimer discussionTimer = new(duration);
+        DispatcherTimer ticker = new() { Interval = CountDownInterval };
+
+        ticker.Tick += (_, _) =>
+        {
+            discussionTimer.CountDown(ticker.Interval);
+            RemainingDiscussionTime = discussionTimer.RemainingTime;
+        };
+        discussionTimer.Elapsed += (_, _) => StartNextRound();
+        NextRoundRequested += (_, _) => ticker.Stop();
+        ReturnToSetupRequested += (_, _) => ticker.Stop();
+
+        RemainingDiscussionTime = discussionTimer.RemainingTime;
+        ticker.Start();
     }
 
     [RelayCommand]
