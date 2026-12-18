@@ -11,15 +11,21 @@ namespace CAPI_APP.Controls;
 /// </remarks>
 public class ConfirmationButton : Button
 {
+    private string confirmationMessage = string.Empty;
+
     /// <summary>
     /// Gets or sets the question displayed in the confirmation dialog.
     /// </summary>
-    public string ConfirmationMessage { get; set; } = string.Empty;
+    public string ConfirmationMessage
+    {
+        get { return confirmationMessage; }
+        set { confirmationMessage = value; }
+    }
 
     /// <inheritdoc />
     protected override void OnClick()
     {
-        MessageBoxResult answer = MessageBox.Show(ConfirmationMessage, "Confirmation",
+        MessageBoxResult answer = MessageBox.Show(confirmationMessage, "Confirmation",
             MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
         if (answer == MessageBoxResult.Yes)

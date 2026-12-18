@@ -30,23 +30,21 @@ public class RuleEngine
     /// <returns>The decision taken for the round and, when validated, the retained card.</returns>
     public VoteResult Evaluate(IReadOnlyList<Card> votes, int roundNumber)
     {
-        // Checked first: All() is true on an empty list, which would otherwise trigger a coffee break.
-        if (votes.Count == 0)
+        // The players revote by default: when nobody voted, or when "?" or a coffee card played by only
+        // some players carries no value, no estimate can be computed.
+        VoteResult result = new(VoteOutcome.Revote);
+        // Checked before All(): All() is true on an empty list, which would otherwise trigger a coffee break.
+        bool hasVotes = votes.Count > 0;
+
+        if (hasVotes && votes.All(card => card.Label == Card.CoffeeLabel))
         {
-            return new VoteResult(VoteOutcome.Revote);
+            result = new VoteResult(VoteOutcome.CoffeeBreak);
+        }
+        else if (hasVotes && votes.All(card => card.Value is not null))
+        {
+            result = roundNumber == 1 ? firstRoundRule.Evaluate(votes) : rule.Evaluate(votes);
         }
 
-        if (votes.All(card => card.Label == Card.CoffeeLabel))
-        {
-            return new VoteResult(VoteOutcome.CoffeeBreak);
-        }
-
-        // "?" and a coffee card played by only some players carry no value: no estimate can be computed.
-        if (votes.Any(card => card.Value is null))
-        {
-            return new VoteResult(VoteOutcome.Revote);
-        }
-
-        return roundNumber == 1 ? firstRoundRule.Evaluate(votes) : rule.Evaluate(votes);
+        return result;
     }
 }
