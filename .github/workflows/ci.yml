@@ -8,7 +8,8 @@ on:
   pull_request:
     branches: [main]
 
-# On donne seulement le droit de lire le dépôt : la CI n'a pas besoin de modifier quoi que ce soit.
+# Par défaut, chaque job peut seulement lire le dépôt : la CI n'a pas besoin de modifier quoi que ce soit.
+# Seul le job « pages », tout en bas, reçoit en plus le droit de publier la documentation.
 permissions:
   contents: read
 
@@ -29,7 +30,83 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      # Étape 3 : on compile et on lance nos tests xUnit.
-      # Si un seul test échoue, cette étape échoue et la CI passe au rouge.
-      - name: Tests du moteur de règles
-        run: dotnet test CAPI/CAPI_TESTS/CAPI_TESTS.csproj
+      # Étape 3 : on compile et on lance nos tests xUnit, en mesurant au passage quelles lignes de CAPI_CORE
+      # ils exécutent (la couverture). Si un seul test échoue, cette étape échoue et la CI passe au rouge.
+      - name: Tests et mesure de la couverture
+        run: dotnet test CAPI/CAPI_TESTS/CAPI_TESTS.csproj --collect:"XPlat Code Coverage" --results-directory coverage
+
+      # Étape 4 : on transforme la mesure brute en rapport lisible avec ReportGenerator (version fixée).
+      # Le résumé (pourcentage de lignes couvertes par classe) s'affiche sur la page du run, dans « Summary ».
+      - name: Rapport de couverture
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.6.0
+          reportgenerator -reports:"coverage/**/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:"Html;MarkdownSummaryGithub"
+          cat coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Étape 5 : on garde le rapport complet (pages HTML) comme artefact du run, pour pouvoir le télécharger.
+      - name: Conserver le rapport de couverture
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: couverture-tests
+          path: coverage-report
+
+  docs:
+    # Ce job génère la documentation du code à partir des commentaires /// de CAPI_CORE, avec DocFX.
+    # Il tourne en même temps que les tests, sur une autre machine Linux.
+    runs-on: ubuntu-latest
+
+    steps:
+      # Mêmes étapes 1 et 2 que pour les tests : récupérer le code et installer .NET 10.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: "10.0.x"
+
+      # On installe DocFX, l'outil de documentation de .NET, dans une version fixée.
+      - name: Installer DocFX
+        run: dotnet tool install --global docfx --version 2.81.0
+
+      # DocFX lit les commentaires du code de CAPI_CORE (réglages dans docs/docfx/docfx.json)
+      # et produit un site HTML dans docs/docfx/_site. Ce site n'est jamais commité : seule la CI le produit.
+      - name: Générer la documentation
+        run: docfx docs/docfx/docfx.json
+
+      # On garde le site comme artefact du run : on le télécharge depuis la page du run (artefact « documentation »).
+      - name: Conserver la documentation
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: documentation
+          path: docs/docfx/_site
+
+      # Sur main seulement, on prépare aussi le site pour sa publication sur GitHub Pages (job suivant).
+      - name: Préparer la publication sur GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docs/docfx/_site
+
+  pages:
+    # Ce job publie la documentation en ligne sur GitHub Pages, seulement après un push sur main,
+    # c'est-à-dire après la fusion d'une PR : une PR en cours ne change jamais le site publié.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: docs
+    runs-on: ubuntu-latest
+    # Si GitHub Pages n'est pas activé dans les réglages du dépôt, ce job échoue
+    # sans faire passer toute la CI au rouge.
+    continue-on-error: true
+    # Ce job reçoit seulement les deux droits dont il a besoin : publier sur Pages et prouver son identité à Pages.
+    permissions:
+      pages: write
+      id-token: write
+    # Une seule publication à la fois : si deux fusions se suivent, la seconde attend la première.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publier sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -27,6 +27,26 @@ Depuis la racine du dépôt :
 dotnet test CAPI/CAPI_TESTS/CAPI_TESTS.csproj
 ```
 
+## Documentation générée et couverture des tests
+
+La CI génère la documentation du code de `CAPI_CORE` (la logique du jeu) à partir de ses commentaires `///`, avec DocFX :
+
+- en ligne, sur GitHub Pages : <https://corentin-legrand.github.io/41LIDA01_B5_CAPI/>, mise à jour à chaque fusion sur `main` ;
+- dans chaque run de CI : onglet **Actions**, choisir un run, puis l'artefact **documentation** en bas de la page. Décompresser le zip et ouvrir `index.html`.
+
+Les commentaires des trois classes du moteur de règles (`RuleEngine`, `StrictRule`, `MedianRule`) citent les lignes de la table de décision qu'elles appliquent.
+
+La couverture des tests est mesurée à chaque run : le résumé (pourcentage de lignes couvertes par classe) s'affiche sur la page du run, dans **Summary**, et le rapport complet est dans l'artefact **couverture-tests**.
+
+Pour générer la documentation sur sa machine, depuis la racine du dépôt :
+
+```sh
+dotnet tool install --global docfx --version 2.81.0
+docfx docs/docfx/docfx.json --serve
+```
+
+puis ouvrir <http://localhost:8080>.
+
 ## Fichiers JSON (US-03, US-04, US-09, US-10, US-11)
 
 Des exemples de chaque fichier se trouvent dans [`exemples/`](exemples/) ; des tests vérifient qu'ils restent lisibles par l'application. La règle de jeu est stockée dans l'export et dans la sauvegarde, sous la clé `regle` : `strict` (unanimité) ou `mediane` (choisie dans le menu, appliquée à partir du deuxième tour).
