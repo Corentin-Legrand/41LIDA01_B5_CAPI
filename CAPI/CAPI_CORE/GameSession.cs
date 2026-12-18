@@ -24,17 +24,24 @@ public class GameSession
     // private readonly Backlog backlog = new(); // Enable once Backlog is implemented.
 
     /// <summary>
-    /// Initializes a new <see cref="GameSession"/> for the given players, features and validation rule.
+    /// Initializes a new <see cref="GameSession"/> for the given players, features, validation rule
+    /// and optional discussion time limit.
     /// </summary>
     /// <param name="players">The players taking part in the game.</param>
     /// <param name="features">The features to estimate, in the order they are voted on.</param>
     /// <param name="rule">The rule chosen to conclude the rounds from the second round onwards.</param>
-    public GameSession(IEnumerable<Player> players, IEnumerable<Feature> features, IValidationRule rule)
+    /// <param name="discussionDuration">
+    /// The time left to the players between the reveal of the votes and the next round,
+    /// or <see langword="null"/> when the discussion time is not limited.
+    /// </param>
+    public GameSession(IEnumerable<Player> players, IEnumerable<Feature> features, IValidationRule rule,
+        TimeSpan? discussionDuration = null)
     {
         this.players.AddRange(players);
         this.features.AddRange(features);
         this.rule = rule;
         ruleEngine = new RuleEngine(rule);
+        DiscussionDuration = discussionDuration;
     }
 
     /// <summary>
@@ -92,6 +99,12 @@ public class GameSession
     {
         get { return rule; }
     }
+
+    /// <summary>
+    /// Gets the time left to the players between the reveal of the votes and the next round,
+    /// or <see langword="null"/> when the discussion time is not limited.
+    /// </summary>
+    public TimeSpan? DiscussionDuration { get; }
 
     /// <summary>
     /// Gets the feature currently being voted on.

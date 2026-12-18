@@ -70,6 +70,14 @@ Fichier d'instructions pour agent versionné (`CLAUDE.md`, `AGENTS.md`...) : non
 - **Ce que nous avons vérifié** : `dotnet build` sans avertissement et `dotnet test` (16 tests verts, aucun fichier de test modifié), avant et après la fusion. Essai à la main sous Windows : à compléter.
 - **Ce que nous avons changé ou rejeté, et pourquoi** : l'agent proposait de garder les classes du format JSON en `internal` ; nous avons choisi `public class`, comme le reste du projet, avec la documentation que la convention demande pour le code public. Pour la fusion avec les corrections de Valentin, nous avons gardé l'annulation des boîtes de dialogue par exception, mais retenu sa méthode protégée `RequestReturnToSetup` plutôt que l'appel de la commande proposé par l'agent, et son dossier `Storage/Files/` pour les classes JSON, qui restent publiques.
 
+#US12 Chronomètre de discussion (Claude Code, Opus 5.5)
+Bien nous allons ajouter une nouvelle fonctionnalité dans ce projet d'app de planning poker, d'abord il faut ajouter une option pour sélectionner depuis l'écran d'accueil un chronomettre facultatif qui délimite une durée max de entre les votes (lors de l'écran présentations des résultats on affiche ce chronomètre). Quand le chrono atteint 0 on relance le vote comme si on avait cliqué sur continuer. Tu dois bien sur respecter les conventions de code et l'architecture du projet. et compléter le fichier AI_log.md. Tu faire passer (DoD) les tests unitaires correspondant a cette fonctionnalité
+
+Si le chrono expire pendant la confirmation « Retour au menu », le « Oui » ne fait plus rien. Voulez-vous que je corrige ce cas dans ConfirmationButton ? Oui, corrige-le
+
+#US13 Joueurs aux votes extrêmes (Claude Code, Opus 5.5)
+Bien maintenant nous allons faire une autre fonctionnalité beaucoup plus simple qui consistera juste en  : apres un vote, sur l'écran de révélation des votes on colorie en bleu la (ou les) personnes et leurs cartes qui on voté pour la valeurs la plus faible et on fait de même pour la ou les personnes qui ont voté pour les plus grandes valeurs en rouge. Met également a jour le AI log.md
+
 ## Bilan (à compléter en séance 4, 3 lignes)
 
 - Nombre d'entrées et de propositions rejetées ou corrigées :
