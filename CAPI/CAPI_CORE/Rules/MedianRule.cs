@@ -5,7 +5,7 @@ namespace CAPI_CORE.Rules;
 /// With an even number of votes, the higher of the two middle cards is retained.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class MedianRule : IValidationRule
 {

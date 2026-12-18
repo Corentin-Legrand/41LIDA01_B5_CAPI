@@ -10,7 +10,7 @@ namespace CAPI_TESTS;
 /// and resume from the save (US-11).
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class GameStorageTests
 {

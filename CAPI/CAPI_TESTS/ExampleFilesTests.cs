@@ -8,7 +8,7 @@ namespace CAPI_TESTS;
 /// Checks that the example files given in exemples/ can still be read by the application.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class ExampleFilesTests
 {

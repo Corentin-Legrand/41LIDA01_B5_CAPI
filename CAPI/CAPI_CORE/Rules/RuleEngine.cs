@@ -7,7 +7,7 @@ namespace CAPI_CORE.Rules;
 /// The row numbers quoted in this documentation refer to our decision table (deliverable R2, docs/rendus/R2_B05.pdf).
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class RuleEngine
 {

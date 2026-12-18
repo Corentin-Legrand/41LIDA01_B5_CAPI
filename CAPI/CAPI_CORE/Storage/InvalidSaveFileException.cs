@@ -4,7 +4,7 @@ namespace CAPI_CORE.Storage;
 /// The exception thrown when a save file cannot be read or does not describe a valid game.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class InvalidSaveFileException : Exception
 {

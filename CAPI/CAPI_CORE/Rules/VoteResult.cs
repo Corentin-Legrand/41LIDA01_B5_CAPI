@@ -4,7 +4,7 @@ namespace CAPI_CORE.Rules;
 /// Result of a round: the decision taken and, when the feature is validated, the retained card.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public readonly struct VoteResult
 {

@@ -4,7 +4,7 @@ namespace CAPI_CORE.Rules;
 /// Strict rule: the feature is validated only when every player played the same card.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class StrictRule : IValidationRule
 {

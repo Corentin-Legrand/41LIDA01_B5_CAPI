@@ -7,7 +7,7 @@ namespace CAPI_CORE.Storage.Files;
 /// The JSON names are in French to match the backlog format documented in the README.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class SaveFile
 {

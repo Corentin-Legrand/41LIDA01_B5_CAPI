@@ -5,7 +5,7 @@ namespace CAPI_CORE.Rules;
 /// Adding a new rule means adding a new implementation, without modifying the existing ones.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public interface IValidationRule
 {
@@ -13,7 +13,7 @@ public interface IValidationRule
     /// Gets the name identifying the rule in the JSON files (export and save), such as "strict" or "mediane".
     /// </summary>
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     string Name { get; }
 

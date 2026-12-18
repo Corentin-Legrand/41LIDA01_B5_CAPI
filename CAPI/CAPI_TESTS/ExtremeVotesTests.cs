@@ -7,7 +7,7 @@ namespace CAPI_TESTS;
 /// Tests of the designation of the cards carrying the lowest and the highest values of a round (US-13).
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public class ExtremeVotesTests
 {

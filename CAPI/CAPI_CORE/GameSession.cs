@@ -7,7 +7,7 @@ namespace CAPI_CORE;
 /// the votes of the current round and the estimates already validated.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public class GameSession
 {
@@ -59,7 +59,7 @@ public class GameSession
     /// Thrown when the estimated features are not the first features of the backlog, in order.
     /// </exception>
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     public GameSession(IEnumerable<Player> players, IEnumerable<Feature> features, IValidationRule rule,
         IEnumerable<KeyValuePair<Feature, Card>> estimates)
@@ -82,7 +82,7 @@ public class GameSession
     /// Gets the features to estimate, in the order they are voted on.
     /// </summary>
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     public IReadOnlyList<Feature> Features
     {
@@ -93,7 +93,7 @@ public class GameSession
     /// Gets the rule chosen to conclude the rounds from the second round onwards.
     /// </summary>
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     public IValidationRule Rule
     {

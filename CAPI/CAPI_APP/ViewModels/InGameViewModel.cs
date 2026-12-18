@@ -7,7 +7,7 @@ namespace CAPI_APP.ViewModels;
 /// Base of the screens shown while a game is running, from which the animator can go back to the setup screen.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public abstract partial class InGameViewModel : ObservableObject
 {
@@ -20,7 +20,7 @@ public abstract partial class InGameViewModel : ObservableObject
     /// Leaves the running game and goes back to the setup screen.
     /// </summary>
     /// <remarks>
-    /// Modified by: Valentin Perroux (calls <see cref="RequestReturnToSetup"/>)
+    /// Modified by: B (calls <see cref="RequestReturnToSetup"/>)
     /// </remarks>
     [RelayCommand]
     private void ReturnToSetup()
@@ -32,7 +32,7 @@ public abstract partial class InGameViewModel : ObservableObject
     /// Asks to go back to the setup screen, for a screen that ends the game on its own, such as after a save.
     /// </summary>
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     protected void RequestReturnToSetup()
     {

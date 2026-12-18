@@ -10,10 +10,10 @@ namespace CAPI_APP.ViewModels;
 
 /// <summary>
 /// Collects the players, the validation rule, the backlog and the optional discussion time limit of a new game
-/// and starts it once the configuration is validated. main
+/// and starts it once the configuration is validated.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public partial class SetupViewModel : ObservableObject
 {
@@ -89,7 +89,7 @@ public partial class SetupViewModel : ObservableObject
     /// Gets a short sentence telling whether a backlog is loaded and how many features it holds.
     /// </summary>
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     public string BacklogStatus
     {
@@ -139,7 +139,7 @@ public partial class SetupViewModel : ObservableObject
     }
 
     /// <remarks>
-    /// Modified by: Valentin Perroux (a backlog must be loaded, US-03)
+    /// Modified by: B (a backlog must be loaded, US-03)
     /// </remarks>
     private bool CanStartGame()
     {
@@ -147,7 +147,7 @@ public partial class SetupViewModel : ObservableObject
     }
 
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     [RelayCommand]
     private void LoadBacklog()
@@ -172,7 +172,7 @@ public partial class SetupViewModel : ObservableObject
     }
 
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     [RelayCommand]
     private void ResumeGame()

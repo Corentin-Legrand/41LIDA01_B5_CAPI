@@ -12,7 +12,7 @@ namespace CAPI_CORE.Storage;
 /// The rule chosen for the game is stored in both files.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public static class GameStorage
 {

@@ -6,7 +6,7 @@ namespace CAPI_CORE.Storage;
 /// Checks the features read from a JSON file (backlog or save) before they become <see cref="Feature"/> values.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public static class FeatureFileValidator
 {

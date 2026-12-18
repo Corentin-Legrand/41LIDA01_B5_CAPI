@@ -7,7 +7,7 @@ namespace CAPI_APP.ViewModels;
 /// Drives the navigation between the screens of the application.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public partial class MainViewModel : ObservableObject
 {
@@ -23,7 +23,7 @@ public partial class MainViewModel : ObservableObject
     /// Initializes a new <see cref="MainViewModel"/> showing the setup screen, with no backlog loaded yet.
     /// </summary>
     /// <remarks>
-    /// Modified by: Valentin Perroux (the backlog is loaded from a JSON file, US-03)
+    /// Modified by: B (the backlog is loaded from a JSON file, US-03)
     /// </remarks>
     public MainViewModel()
     {

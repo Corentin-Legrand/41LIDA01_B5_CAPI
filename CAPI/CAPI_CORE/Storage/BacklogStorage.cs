@@ -7,7 +7,7 @@ namespace CAPI_CORE.Storage;
 /// Reads the backlog to estimate from a JSON file (US-03) and explains why a file is refused (US-04).
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public static class BacklogStorage
 {

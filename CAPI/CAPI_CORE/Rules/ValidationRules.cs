@@ -5,7 +5,7 @@ namespace CAPI_CORE.Rules;
 /// as stored in the JSON files (export and save).
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public static class ValidationRules
 {

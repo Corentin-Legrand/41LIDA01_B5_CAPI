@@ -4,7 +4,7 @@ namespace CAPI_CORE.Storage;
 /// The exception thrown when a backlog file cannot be read or does not describe a valid backlog.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class InvalidBacklogFileException : Exception
 {

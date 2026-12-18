@@ -8,7 +8,7 @@ namespace CAPI_TESTS;
 /// Tests of the loading of a backlog JSON file (US-03) and of the messages given for an invalid file (US-04).
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class BacklogStorageTests
 {
