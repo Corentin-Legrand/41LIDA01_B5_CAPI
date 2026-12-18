@@ -152,7 +152,8 @@ CAPI/CAPI_TESTS/           tests unitaires xUnit de CAPI_CORE
 exemples/                  un backlog, un export final et une sauvegarde café
 docs/rendus/               rendus R0, R1 et R2
 docs/adr/                  décisions d'architecture (ADR)
-docs/                      DoD, journal de binôme, rétrospectives, rapport, configuration de DocFX
+docs/                      DoD, journal de binôme, rétrospectives, revue croisée (non traitée),
+                           rapport, configuration de DocFX
 .github/workflows/ci.yml   intégration continue
 AI_LOG.md                  journal d'usage de l'IA
 ```
