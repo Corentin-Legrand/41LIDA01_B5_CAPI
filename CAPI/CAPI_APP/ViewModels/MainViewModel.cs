@@ -16,7 +16,7 @@ public partial class MainViewModel : ObservableObject
     /// Gets the view model of the screen currently displayed.
     /// </summary>
     [ObservableProperty]
-    public partial ObservableObject CurrentViewModel { get; set; }
+    public partial ObservableObject CurrentViewModel { get; private set; }
 
     /// <summary>
     /// Initializes a new <see cref="MainViewModel"/> showing the setup screen with the mock backlog loaded.

@@ -63,6 +63,13 @@ Fichier d'instructions pour agent versionné (`CLAUDE.md`, `AGENTS.md`...) : non
 - **Ce que nous avons vérifié** : `dotnet test` (16 tests verts) ; essai à la main sous Windows : F-01 validée à 3, café unanime sur F-02, sauvegarde, reprise sur F-02 au tour 1 avec les mêmes joueurs, puis export final où F-01 vaut toujours 3.
 - **Ce que nous avons changé ou rejeté, et pourquoi** : l'application ne compilait pas (erreur CS0103 sur `IOException`), car un projet WPF n'importe pas `System.IO` automatiquement ; nous avons ajouté `using System.IO;` dans `RevealViewModel.cs`. Nous avons décidé qu'une partie reprise recommence au tour 1 de la fonctionnalité courante (décision D-05).
 
+### 2026-12-18 : Corrections de la revue de la PR #19 selon nos conventions de code (US-09, US-10, US-11)
+
+- **Demande (résumé fidèle)** : à partir de notre revue de la PR #19 et de notre document de conventions, corriger les problèmes relevés (fonctions qui renvoient un type nullable, `ReturnToSetup` passé en `protected`, auto-properties, `return` multiples, plusieurs classes `internal sealed` dans un seul fichier) et chercher leurs autres occurrences dans tout le code, sans toucher au fonctionnement métier ni aux tests unitaires ; puis, Valentin ayant poussé ses propres corrections de la revue sur la même branche, résoudre les conflits et vérifier les conventions sur le résultat fusionné.
+- **Résultat** : modifié
+- **Ce que nous avons vérifié** : `dotnet build` sans avertissement et `dotnet test` (16 tests verts, aucun fichier de test modifié), avant et après la fusion. Essai à la main sous Windows : à compléter.
+- **Ce que nous avons changé ou rejeté, et pourquoi** : l'agent proposait de garder les classes du format JSON en `internal` ; nous avons choisi `public class`, comme le reste du projet, avec la documentation que la convention demande pour le code public. Pour la fusion avec les corrections de Valentin, nous avons gardé l'annulation des boîtes de dialogue par exception, mais retenu sa méthode protégée `RequestReturnToSetup` plutôt que l'appel de la commande proposé par l'agent, et son dossier `Storage/Files/` pour les classes JSON, qui restent publiques.
+
 ## Bilan (à compléter en séance 4, 3 lignes)
 
 - Nombre d'entrées et de propositions rejetées ou corrigées :

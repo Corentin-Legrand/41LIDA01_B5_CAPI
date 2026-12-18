@@ -20,6 +20,7 @@ public class GameSession
     private readonly RuleEngine ruleEngine;
     private readonly IValidationRule rule;
     private int currentFeatureIndex = 0;
+    private int roundNumber = FirstRoundNumber;
     // private readonly Backlog backlog = new(); // Enable once Backlog is implemented.
 
     /// <summary>
@@ -103,7 +104,10 @@ public class GameSession
     /// <summary>
     /// Gets the number of the current round on the current feature, starting at 1.
     /// </summary>
-    public int RoundNumber { get; private set; } = FirstRoundNumber;
+    public int RoundNumber
+    {
+        get { return roundNumber; }
+    }
 
     /// <summary>
     /// Gets a value indicating whether every feature of the backlog has been estimated.
@@ -175,17 +179,17 @@ public class GameSession
     /// </exception>
     public VoteResult ConcludeRound()
     {
-        VoteResult result = ruleEngine.Evaluate(RevealVote().Values.ToList(), RoundNumber);
+        VoteResult result = ruleEngine.Evaluate(RevealVote().Values.ToList(), roundNumber);
 
         if (result.Outcome == VoteOutcome.Validated)
         {
             estimates[CurrentFeature] = result.RetainedCard!.Value;
             currentFeatureIndex++;
-            RoundNumber = FirstRoundNumber;
+            roundNumber = FirstRoundNumber;
         }
         else if (result.Outcome == VoteOutcome.Revote)
         {
-            RoundNumber++;
+            roundNumber++;
         }
 
         votes.Clear();

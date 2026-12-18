@@ -13,18 +13,22 @@ namespace CAPI_APP.ViewModels;
 public partial class VotingViewModel : InGameViewModel
 {
     private readonly GameSession session;
+    private readonly IReadOnlyList<Card> cards = GetDeck();
     private int currentPlayerIndex = 0;
 
     /// <summary>
-    /// Gets or sets the player whose turn it is to play a card.
+    /// Gets the player whose turn it is to play a card.
     /// </summary>
     [ObservableProperty]
-    public partial Player CurrentPlayer { get; set; }
+    public partial Player CurrentPlayer { get; private set; }
 
     /// <summary>
     /// Gets the cards of the planning poker deck the current player can choose from.
     /// </summary>
-    public IReadOnlyList<Card> Cards { get; } = GetDeck();
+    public IReadOnlyList<Card> Cards
+    {
+        get { return cards; }
+    }
 
     /// <summary>
     /// Gets the feature being voted on.

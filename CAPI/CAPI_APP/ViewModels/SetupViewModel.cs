@@ -18,6 +18,9 @@ public partial class SetupViewModel : ObservableObject
 {
     private const int MinimumPlayerCount = 2;
 
+    private readonly ObservableCollection<Player> players = new();
+    private readonly IReadOnlyList<Feature> features;
+
     /// <summary>
     /// Gets or sets the nickname being typed for the next player to add.
     /// </summary>
@@ -31,13 +34,16 @@ public partial class SetupViewModel : ObservableObject
     /// </summary>
     public bool IsNewPlayerNameTaken
     {
-        get { return Players.Contains(new Player(NewPlayerName.Trim())); }
+        get { return players.Contains(new Player(NewPlayerName.Trim())); }
     }
 
     /// <summary>
     /// Gets the players added to the game so far.
     /// </summary>
-    public ObservableCollection<Player> Players { get; } = new();
+    public ObservableCollection<Player> Players
+    {
+        get { return players; }
+    }
 
     /// <summary>
     /// Gets or sets a value indicating whether the median rule is chosen instead of the strict rule.
@@ -48,7 +54,10 @@ public partial class SetupViewModel : ObservableObject
     /// <summary>
     /// Gets the features of the loaded backlog, in the order they will be voted on.
     /// </summary>
-    public IReadOnlyList<Feature> Features { get; }
+    public IReadOnlyList<Feature> Features
+    {
+        get { return features; }
+    }
 
     /// <summary>
     /// Occurs when the animator validates the configuration and starts the game.
@@ -61,15 +70,15 @@ public partial class SetupViewModel : ObservableObject
     /// <param name="features">The features of the loaded backlog.</param>
     public SetupViewModel(IReadOnlyList<Feature> features)
     {
-        Features = features;
+        this.features = features;
         NewPlayerName = string.Empty;
-        Players.CollectionChanged += (_, _) => StartGameCommand.NotifyCanExecuteChanged();
+        players.CollectionChanged += (_, _) => StartGameCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand(CanExecute = nameof(CanAddPlayer))]
     private void AddPlayer()
     {
-        Players.Add(new Player(NewPlayerName.Trim()));
+        players.Add(new Player(NewPlayerName.Trim()));
         NewPlayerName = string.Empty;
     }
 
@@ -82,12 +91,12 @@ public partial class SetupViewModel : ObservableObject
     private void StartGame()
     {
         IValidationRule rule = IsMedianRuleSelected ? new MedianRule() : new StrictRule();
-        GameStarted?.Invoke(this, new GameSession(Players, Features, rule));
+        GameStarted?.Invoke(this, new GameSession(players, features, rule));
     }
 
     private bool CanStartGame()
     {
-        return Players.Count >= MinimumPlayerCount;
+        return players.Count >= MinimumPlayerCount;
     }
 
     /// <remarks>
@@ -96,17 +105,19 @@ public partial class SetupViewModel : ObservableObject
     [RelayCommand]
     private void ResumeGame()
     {
-        if (DialogService.AskPathToOpen("Reprendre une partie sauvegardée", out string path))
+        try
         {
-            try
-            {
-                GameSession session = GameStorage.LoadGame(path);
-                GameStarted?.Invoke(this, session);
-            }
-            catch (InvalidSaveFileException exception)
-            {
-                DialogService.ShowError($"Cette sauvegarde ne peut pas être reprise : {exception.Message}");
-            }
+            string path = DialogService.AskPathToOpen("Reprendre une partie sauvegardée");
+            GameSession session = GameStorage.LoadGame(path);
+            GameStarted?.Invoke(this, session);
+        }
+        catch (OperationCanceledException)
+        {
+            // The user closed the dialog without choosing a file: the setup screen stays displayed.
+        }
+        catch (InvalidSaveFileException exception)
+        {
+            DialogService.ShowError($"Cette sauvegarde ne peut pas être reprise : {exception.Message}");
         }
     }
 }

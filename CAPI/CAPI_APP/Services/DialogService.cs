@@ -19,9 +19,9 @@ public static class DialogService
     /// </summary>
     /// <param name="title">The title of the dialog.</param>
     /// <param name="defaultFileName">The file name suggested to the user.</param>
-    /// <param name="path">The chosen path, or an empty string when the user cancels.</param>
-    /// <returns><see langword="true"/> when the user chose a path, <see langword="false"/> when they cancelled.</returns>
-    public static bool AskPathToSave(string title, string defaultFileName, out string path)
+    /// <returns>The chosen path.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when the user closes the dialog without choosing a file.</exception>
+    public static string AskPathToSave(string title, string defaultFileName)
     {
         SaveFileDialog dialog = new()
         {
@@ -31,18 +31,16 @@ public static class DialogService
             DefaultExt = JsonExtension
         };
 
-        bool isPathChosen = dialog.ShowDialog() == true;
-        path = isPathChosen ? dialog.FileName : string.Empty;
-        return isPathChosen;
+        return GetChosenPath(dialog);
     }
 
     /// <summary>
     /// Asks the user which JSON file to read.
     /// </summary>
     /// <param name="title">The title of the dialog.</param>
-    /// <param name="path">The chosen path, or an empty string when the user cancels.</param>
-    /// <returns><see langword="true"/> when the user chose a file, <see langword="false"/> when they cancelled.</returns>
-    public static bool AskPathToOpen(string title, out string path)
+    /// <returns>The chosen path.</returns>
+    /// <exception cref="OperationCanceledException">Thrown when the user closes the dialog without choosing a file.</exception>
+    public static string AskPathToOpen(string title)
     {
         OpenFileDialog dialog = new()
         {
@@ -50,9 +48,17 @@ public static class DialogService
             Filter = JsonFilter
         };
 
-        bool isPathChosen = dialog.ShowDialog() == true;
-        path = isPathChosen ? dialog.FileName : string.Empty;
-        return isPathChosen;
+        return GetChosenPath(dialog);
+    }
+
+    private static string GetChosenPath(FileDialog dialog)
+    {
+        if (dialog.ShowDialog() != true)
+        {
+            throw new OperationCanceledException("The user closed the dialog without choosing a file.");
+        }
+
+        return dialog.FileName;
     }
 
     /// <summary>
