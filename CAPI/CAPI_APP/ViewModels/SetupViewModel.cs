@@ -9,7 +9,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace CAPI_APP.ViewModels;
 
 /// <summary>
-/// Collects the players, the validation rule and the backlog of a new game and starts it once the configuration is validated.
+/// Collects the players, the validation rule, the backlog and the optional discussion time limit of a new game
+/// and starts it once the configuration is validated. main
 /// </summary>
 /// <remarks>
 /// Author: Corentin Legrand
@@ -17,6 +18,7 @@ namespace CAPI_APP.ViewModels;
 public partial class SetupViewModel : ObservableObject
 {
     private const int MinimumPlayerCount = 2;
+    private static readonly TimeSpan DefaultDiscussionDuration = TimeSpan.FromMinutes(2);
 
     private readonly ObservableCollection<Player> players = new();
     private IReadOnlyList<Feature> features;
@@ -50,6 +52,30 @@ public partial class SetupViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     public partial bool IsMedianRuleSelected { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a timer limits the discussion time between the reveal of the votes and the next round.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsDiscussionTimerEnabled { get; set; }
+
+    /// <summary>
+    /// Gets the durations the animator can choose from to limit the discussion time.
+    /// </summary>
+    public IReadOnlyList<TimeSpan> DiscussionDurations { get; } = new List<TimeSpan>
+    {
+        TimeSpan.FromSeconds(30),
+        TimeSpan.FromMinutes(1),
+        TimeSpan.FromMinutes(2),
+        TimeSpan.FromMinutes(3),
+        TimeSpan.FromMinutes(5)
+    };
+
+    /// <summary>
+    /// Gets or sets the discussion time limit applied when the discussion timer is enabled.
+    /// </summary>
+    [ObservableProperty]
+    public partial TimeSpan SelectedDiscussionDuration { get; set; }
 
     /// <summary>
     /// Gets the features of the loaded backlog, in the order they will be voted on.
@@ -88,6 +114,7 @@ public partial class SetupViewModel : ObservableObject
     {
         this.features = features;
         NewPlayerName = string.Empty;
+        SelectedDiscussionDuration = DefaultDiscussionDuration;
         players.CollectionChanged += (_, _) => StartGameCommand.NotifyCanExecuteChanged();
     }
 
@@ -107,7 +134,8 @@ public partial class SetupViewModel : ObservableObject
     private void StartGame()
     {
         IValidationRule rule = IsMedianRuleSelected ? new MedianRule() : new StrictRule();
-        GameStarted?.Invoke(this, new GameSession(players, features, rule));
+        TimeSpan? discussionDuration = IsDiscussionTimerEnabled ? SelectedDiscussionDuration : null;
+        GameStarted?.Invoke(this, new GameSession(players, features, rule, discussionDuration));
     }
 
     /// <remarks>

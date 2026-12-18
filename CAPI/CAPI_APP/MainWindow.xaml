@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:CAPI_APP.ViewModels"
         mc:Ignorable="d"
-        Title="CAPI - Planning Poker" Height="560" Width="860">
+        Title="CAPI - Planning Poker" Height="620" Width="860">
     <Window.DataContext>
         <viewModels:MainViewModel />
     </Window.DataContext>

@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:viewModels="clr-namespace:CAPI_APP.ViewModels"
+             xmlns:core="clr-namespace:CAPI_CORE;assembly=CAPI_CORE"
              xmlns:rules="clr-namespace:CAPI_CORE.Rules;assembly=CAPI_CORE"
              xmlns:controls="clr-namespace:CAPI_APP.Controls"
              mc:Ignorable="d"
@@ -16,7 +17,7 @@
             </TextBlock>
             <TextBlock Text="Voici la carte jouée par chaque joueur." Margin="0,4,0,20" Foreground="Gray" />
 
-            <ItemsControl ItemsSource="{Binding Votes}">
+            <ItemsControl ItemsSource="{Binding RevealedVotes}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel />
@@ -24,14 +25,28 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Margin="6" Width="104">
-                            <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Height="104">
-                                <TextBlock Text="{Binding Value.Label}" FontSize="22"
+                        <StackPanel x:Name="VotePanel" Margin="6" Width="104">
+                            <Border x:Name="CardBorder" BorderBrush="Gray" BorderThickness="1" CornerRadius="4" Height="104">
+                                <TextBlock Text="{Binding Card.Label}" FontSize="22"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Text="{Binding Key.Name}" Margin="0,6,0,0"
+                            <TextBlock Text="{Binding Player.Name}" Margin="0,6,0,0"
                                        HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Extreme}" Value="{x:Static core:VoteExtreme.Lowest}">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="RoyalBlue" />
+                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="CardBorder" Property="Background" Value="AliceBlue" />
+                                <Setter TargetName="VotePanel" Property="TextElement.Foreground" Value="RoyalBlue" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Extreme}" Value="{x:Static core:VoteExtreme.Highest}">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="Firebrick" />
+                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="CardBorder" Property="Background" Value="MistyRose" />
+                                <Setter TargetName="VotePanel" Property="TextElement.Foreground" Value="Firebrick" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -65,6 +80,20 @@
             <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
                        Text="Les votes ne permettent pas de valider : les joueurs aux votes extrêmes s'expriment, puis l'équipe revote."
                        Visibility="{Binding IsRevoteForDisagreement, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+            <StackPanel Margin="0,20,0,0"
+                        Visibility="{Binding HasDiscussionTimer, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <TextBlock FontSize="16">
+                    <Run Text="Temps de discussion restant :" />
+                    <Run FontWeight="Bold">
+                        <Run.Text>
+                            <Binding Path="RemainingDiscussionTime" Mode="OneWay" StringFormat="{}{0:mm\:ss}" />
+                        </Run.Text>
+                    </Run>
+                </TextBlock>
+                <TextBlock Text="Le vote suivant démarre automatiquement à la fin du temps imparti."
+                           Margin="0,4,0,0" Foreground="Gray" TextWrapping="Wrap" />
+            </StackPanel>
 
             <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
                 <Button Content="Continuer" Command="{Binding StartNextRoundCommand}" Padding="12,8" Margin="0,0,8,0">
