@@ -53,6 +53,11 @@ public partial class RevealViewModel : InGameViewModel
     }
 
     /// <summary>
+    /// Gets the card played by each player, with its position among the values played, as shown on the reveal screen.
+    /// </summary>
+    public IReadOnlyList<RevealedVote> RevealedVotes { get; }
+
+    /// <summary>
     /// Gets the decision taken by the rule engine for the revealed round.
     /// </summary>
     public VoteResult Result
@@ -155,6 +160,7 @@ public partial class RevealViewModel : InGameViewModel
         this.session = session;
         feature = session.CurrentFeature;
         votes = session.RevealVote();
+        RevealedVotes = GetRevealedVotes();
         result = session.ConcludeRound();
         isCoffeeBreak = result.Outcome == VoteOutcome.CoffeeBreak;
         isBacklogEstimated = session.IsBacklogEstimated;
@@ -172,6 +178,12 @@ public partial class RevealViewModel : InGameViewModel
             HasDiscussionTimer = true;
             StartDiscussionTimer(discussionDuration);
         }
+    }
+
+    private IReadOnlyList<RevealedVote> GetRevealedVotes()
+    {
+        ExtremeVotes extremeVotes = new(votes.Values.ToList());
+        return votes.Select(vote => new RevealedVote(vote.Key, vote.Value, extremeVotes.GetExtreme(vote.Value))).ToList();
     }
 
     private IEnumerable<string> GetPlayerNamesWhoPlayed(string label)

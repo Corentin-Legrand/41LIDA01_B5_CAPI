@@ -75,6 +75,9 @@ Bien nous allons ajouter une nouvelle fonctionnalité dans ce projet d'app de pl
 
 Si le chrono expire pendant la confirmation « Retour au menu », le « Oui » ne fait plus rien. Voulez-vous que je corrige ce cas dans ConfirmationButton ? Oui, corrige-le
 
+#US13 Joueurs aux votes extrêmes (Claude Code, Opus 5.5)
+Bien maintenant nous allons faire une autre fonctionnalité beaucoup plus simple qui consistera juste en  : apres un vote, sur l'écran de révélation des votes on colorie en bleu la (ou les) personnes et leurs cartes qui on voté pour la valeurs la plus faible et on fait de même pour la ou les personnes qui ont voté pour les plus grandes valeurs en rouge. Met également a jour le AI log.md
+
 ## Bilan (à compléter en séance 4, 3 lignes)
 
 - Nombre d'entrées et de propositions rejetées ou corrigées :
