@@ -96,23 +96,17 @@ public partial class SetupViewModel : ObservableObject
     [RelayCommand]
     private void ResumeGame()
     {
-        string? path = DialogService.AskPathToOpen("Reprendre une partie sauvegardée");
-        if (path is null)
+        if (DialogService.AskPathToOpen("Reprendre une partie sauvegardée", out string path))
         {
-            return;
+            try
+            {
+                GameSession session = GameStorage.LoadGame(path);
+                GameStarted?.Invoke(this, session);
+            }
+            catch (InvalidSaveFileException exception)
+            {
+                DialogService.ShowError($"Cette sauvegarde ne peut pas être reprise : {exception.Message}");
+            }
         }
-
-        GameSession session;
-        try
-        {
-            session = GameStorage.LoadGame(path);
-        }
-        catch (InvalidSaveFileException exception)
-        {
-            DialogService.ShowError($"Cette sauvegarde ne peut pas être reprise : {exception.Message}");
-            return;
-        }
-
-        GameStarted?.Invoke(this, session);
     }
 }

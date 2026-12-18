@@ -12,32 +12,37 @@ namespace CAPI_APP.Services;
 public static class DialogService
 {
     private const string JsonFilter = "Fichier JSON (*.json)|*.json";
+    private const string JsonExtension = ".json";
 
     /// <summary>
     /// Asks the user where to write a JSON file.
     /// </summary>
     /// <param name="title">The title of the dialog.</param>
     /// <param name="defaultFileName">The file name suggested to the user.</param>
-    /// <returns>The chosen path, or <see langword="null"/> when the user cancels.</returns>
-    public static string? AskPathToSave(string title, string defaultFileName)
+    /// <param name="path">The chosen path, or an empty string when the user cancels.</param>
+    /// <returns><see langword="true"/> when the user chose a path, <see langword="false"/> when they cancelled.</returns>
+    public static bool AskPathToSave(string title, string defaultFileName, out string path)
     {
         SaveFileDialog dialog = new()
         {
             Title = title,
             FileName = defaultFileName,
             Filter = JsonFilter,
-            DefaultExt = ".json"
+            DefaultExt = JsonExtension
         };
 
-        return dialog.ShowDialog() == true ? dialog.FileName : null;
+        bool isPathChosen = dialog.ShowDialog() == true;
+        path = isPathChosen ? dialog.FileName : string.Empty;
+        return isPathChosen;
     }
 
     /// <summary>
     /// Asks the user which JSON file to read.
     /// </summary>
     /// <param name="title">The title of the dialog.</param>
-    /// <returns>The chosen path, or <see langword="null"/> when the user cancels.</returns>
-    public static string? AskPathToOpen(string title)
+    /// <param name="path">The chosen path, or an empty string when the user cancels.</param>
+    /// <returns><see langword="true"/> when the user chose a file, <see langword="false"/> when they cancelled.</returns>
+    public static bool AskPathToOpen(string title, out string path)
     {
         OpenFileDialog dialog = new()
         {
@@ -45,7 +50,9 @@ public static class DialogService
             Filter = JsonFilter
         };
 
-        return dialog.ShowDialog() == true ? dialog.FileName : null;
+        bool isPathChosen = dialog.ShowDialog() == true;
+        path = isPathChosen ? dialog.FileName : string.Empty;
+        return isPathChosen;
     }
 
     /// <summary>

@@ -2,6 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CAPI_CORE.Rules;
+using CAPI_CORE.Storage.Files;
 
 namespace CAPI_CORE.Storage;
 
@@ -120,40 +121,14 @@ public static class GameStorage
     /// </exception>
     public static GameSession DeserializeSave(string json)
     {
-        SaveFile? file;
-        try
-        {
-            file = JsonSerializer.Deserialize<SaveFile>(json, jsonOptions);
-        }
-        catch (JsonException exception)
-        {
-            throw new InvalidSaveFileException("Le fichier n'est pas un JSON valide.", exception);
-        }
-
-        if (file is null)
-        {
-            throw new InvalidSaveFileException("Le fichier de sauvegarde est vide.");
-        }
-
+        SaveFile file = ParseSaveFile(json);
         IValidationRule rule = ReadRule(file.Rule);
         List<Player> players = ReadPlayers(file.Players);
         List<Feature> features = ReadFeatures(file.Features);
         List<KeyValuePair<Feature, Card>> estimates = ReadEstimates(file.Estimates, features);
+        CheckCurrentFeature(file.CurrentFeatureId, features, estimates.Count);
 
-        if (estimates.Count >= features.Count || features[estimates.Count].Id != file.CurrentFeatureId)
-        {
-            throw new InvalidSaveFileException(
-                "La fonctionnalité courante doit être la première fonctionnalité non estimée du backlog.");
-        }
-
-        try
-        {
-            return new GameSession(players, features, rule, estimates);
-        }
-        catch (ArgumentException exception)
-        {
-            throw new InvalidSaveFileException(exception.Message, exception);
-        }
+        return CreateResumedGame(players, features, rule, estimates);
     }
 
     /// <summary>
@@ -164,7 +139,7 @@ public static class GameStorage
     /// <exception cref="InvalidSaveFileException">Thrown when the file cannot be read or does not describe a valid game.</exception>
     public static GameSession LoadGame(string path)
     {
-        string json;
+        string json = string.Empty;
         try
         {
             json = File.ReadAllText(path);
@@ -175,6 +150,45 @@ public static class GameStorage
         }
 
         return DeserializeSave(json);
+    }
+
+    private static SaveFile ParseSaveFile(string json)
+    {
+        SaveFile? file = null;
+        try
+        {
+            file = JsonSerializer.Deserialize<SaveFile>(json, jsonOptions);
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidSaveFileException("Le fichier n'est pas un JSON valide.", exception);
+        }
+
+        return file ?? throw new InvalidSaveFileException("Le fichier de sauvegarde est vide.");
+    }
+
+    // Features are estimated in order, so the current feature must be the first one not estimated yet.
+    private static void CheckCurrentFeature(string? currentFeatureId, List<Feature> features, int estimateCount)
+    {
+        if (estimateCount >= features.Count || features[estimateCount].Id != currentFeatureId)
+        {
+            throw new InvalidSaveFileException(
+                "La fonctionnalité courante doit être la première fonctionnalité non estimée du backlog.");
+        }
+    }
+
+    // GameSession refuses estimates that are not the first features of the backlog, in order.
+    private static GameSession CreateResumedGame(List<Player> players, List<Feature> features, IValidationRule rule,
+        List<KeyValuePair<Feature, Card>> estimates)
+    {
+        try
+        {
+            return new GameSession(players, features, rule, estimates);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new InvalidSaveFileException(exception.Message, exception);
+        }
     }
 
     private static IValidationRule ReadRule(string? name)
@@ -230,15 +244,15 @@ public static class GameStorage
 
         foreach (EstimateFile estimate in files ?? new List<EstimateFile>())
         {
-            Feature? feature = features.Cast<Feature?>().FirstOrDefault(candidate => candidate!.Value.Id == estimate.FeatureId);
-            if (feature is null || estimate.Difficulty is null)
+            int featureIndex = features.FindIndex(feature => feature.Id == estimate.FeatureId);
+            if (featureIndex < 0 || estimate.Difficulty is null)
             {
                 throw new InvalidSaveFileException(
                     $"L'estimation « {estimate.FeatureId} » ne correspond à aucune fonctionnalité ou n'a pas de difficulté.");
             }
 
             int difficulty = estimate.Difficulty.Value;
-            estimates.Add(new KeyValuePair<Feature, Card>(feature.Value, new Card(difficulty.ToString(), difficulty)));
+            estimates.Add(new KeyValuePair<Feature, Card>(features[featureIndex], new Card(difficulty.ToString(), difficulty)));
         }
 
         return estimates;

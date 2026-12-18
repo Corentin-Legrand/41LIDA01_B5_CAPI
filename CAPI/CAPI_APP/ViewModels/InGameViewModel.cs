@@ -20,10 +20,21 @@ public abstract partial class InGameViewModel : ObservableObject
     /// Leaves the running game and goes back to the setup screen.
     /// </summary>
     /// <remarks>
-    /// Modified by: Valentin Perroux (protected, so that a screen can end the game on its own after a save)
+    /// Modified by: Valentin Perroux (calls <see cref="RequestReturnToSetup"/>)
     /// </remarks>
     [RelayCommand]
-    protected void ReturnToSetup()
+    private void ReturnToSetup()
+    {
+        RequestReturnToSetup();
+    }
+
+    /// <summary>
+    /// Asks to go back to the setup screen, for a screen that ends the game on its own, such as after a save.
+    /// </summary>
+    /// <remarks>
+    /// Author: Valentin Perroux
+    /// </remarks>
+    protected void RequestReturnToSetup()
     {
         ReturnToSetupRequested?.Invoke(this, EventArgs.Empty);
     }

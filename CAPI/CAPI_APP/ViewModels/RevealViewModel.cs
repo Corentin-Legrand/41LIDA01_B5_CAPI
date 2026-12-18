@@ -16,7 +16,12 @@ namespace CAPI_APP.ViewModels;
 /// </remarks>
 public partial class RevealViewModel : InGameViewModel
 {
+    private const string DefaultSaveFileName = "sauvegarde-capi.json";
+    private const string DefaultExportFileName = "estimations-capi.json";
+
     private readonly GameSession session;
+    private readonly bool isCoffeeBreak;
+    private readonly bool isBacklogEstimated;
 
     /// <summary>
     /// Gets the feature voted on during the revealed round.
@@ -44,7 +49,10 @@ public partial class RevealViewModel : InGameViewModel
     /// <remarks>
     /// Author: Valentin Perroux
     /// </remarks>
-    public bool IsCoffeeBreak { get; }
+    public bool IsCoffeeBreak
+    {
+        get { return isCoffeeBreak; }
+    }
 
     /// <summary>
     /// Gets a value indicating whether every feature of the backlog is estimated, so the estimates can be exported.
@@ -52,7 +60,10 @@ public partial class RevealViewModel : InGameViewModel
     /// <remarks>
     /// Author: Valentin Perroux
     /// </remarks>
-    public bool IsBacklogEstimated { get; }
+    public bool IsBacklogEstimated
+    {
+        get { return isBacklogEstimated; }
+    }
 
     /// <summary>
     /// Gets the card retained for each feature validated so far.
@@ -94,9 +105,9 @@ public partial class RevealViewModel : InGameViewModel
         Feature = session.CurrentFeature;
         Votes = session.RevealVote();
         Result = session.ConcludeRound();
-        IsCoffeeBreak = Result.Outcome == VoteOutcome.CoffeeBreak;
-        IsBacklogEstimated = session.IsBacklogEstimated;
-        HasGameEnded = IsCoffeeBreak || IsBacklogEstimated;
+        isCoffeeBreak = Result.Outcome == VoteOutcome.CoffeeBreak;
+        isBacklogEstimated = session.IsBacklogEstimated;
+        HasGameEnded = isCoffeeBreak || isBacklogEstimated;
         Estimates = session.Estimates;
 
         bool isRevote = Result.Outcome == VoteOutcome.Revote;
@@ -123,24 +134,12 @@ public partial class RevealViewModel : InGameViewModel
     [RelayCommand]
     private void SaveGame()
     {
-        string? path = DialogService.AskPathToSave("Sauvegarder la partie", "sauvegarde-capi.json");
-        if (path is null)
+        if (DialogService.AskPathToSave("Sauvegarder la partie", DefaultSaveFileName, out string path)
+            && TryWriteFile(() => GameStorage.SaveGame(session, path), "La partie n'a pas pu être sauvegardée"))
         {
-            return;
+            DialogService.ShowInformation($"Partie sauvegardée dans {path}. Vous pourrez la reprendre depuis le menu.");
+            RequestReturnToSetup();
         }
-
-        try
-        {
-            GameStorage.SaveGame(session, path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            DialogService.ShowError($"La partie n'a pas pu être sauvegardée : {exception.Message}");
-            return;
-        }
-
-        DialogService.ShowInformation($"Partie sauvegardée dans {path}. Vous pourrez la reprendre depuis le menu.");
-        ReturnToSetup();
     }
 
     /// <remarks>
@@ -149,22 +148,27 @@ public partial class RevealViewModel : InGameViewModel
     [RelayCommand]
     private void ExportEstimates()
     {
-        string? path = DialogService.AskPathToSave("Exporter les estimations", "estimations-capi.json");
-        if (path is null)
+        if (DialogService.AskPathToSave("Exporter les estimations", DefaultExportFileName, out string path)
+            && TryWriteFile(() => GameStorage.ExportEstimates(session, path), "Les estimations n'ont pas pu être exportées"))
         {
-            return;
+            DialogService.ShowInformation($"Estimations exportées dans {path}.");
         }
+    }
 
+    // Writes a file and shows an error message instead of crashing when the disk refuses the write.
+    private static bool TryWriteFile(Action writeFile, string errorMessage)
+    {
+        bool isWritten = true;
         try
         {
-            GameStorage.ExportEstimates(session, path);
+            writeFile();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            DialogService.ShowError($"Les estimations n'ont pas pu être exportées : {exception.Message}");
-            return;
+            DialogService.ShowError($"{errorMessage} : {exception.Message}");
+            isWritten = false;
         }
 
-        DialogService.ShowInformation($"Estimations exportées dans {path}.");
+        return isWritten;
     }
 }
