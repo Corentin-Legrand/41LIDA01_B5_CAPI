@@ -17,6 +17,8 @@ Depuis la racine du dépôt :
 dotnet run --project CAPI/CAPI_APP/CAPI_APP.csproj
 ```
 
+Dans le menu, cliquez sur « Charger un backlog (JSON) » et choisissez par exemple [`exemples/backlog.json`](exemples/backlog.json), ajoutez au moins deux joueurs, choisissez la règle, puis lancez la partie.
+
 ## Lancer les tests
 
 Depuis la racine du dépôt :
@@ -24,9 +26,24 @@ Depuis la racine du dépôt :
 ```sh
 dotnet test CAPI/CAPI_TESTS/CAPI_TESTS.csproj
 ```
-## Fichiers JSON (US-09, US-10, US-11)
 
-Des exemples de chaque fichier se trouvent dans [`exemples/`](exemples/). La règle de jeu est stockée dans l'export et dans la sauvegarde, sous la clé `regle` : `strict` (unanimité) ou `mediane` (choisie dans le menu, appliquée à partir du deuxième tour).
+## Fichiers JSON (US-03, US-04, US-09, US-10, US-11)
+
+Des exemples de chaque fichier se trouvent dans [`exemples/`](exemples/) ; des tests vérifient qu'ils restent lisibles par l'application. La règle de jeu est stockée dans l'export et dans la sauvegarde, sous la clé `regle` : `strict` (unanimité) ou `mediane` (choisie dans le menu, appliquée à partir du deuxième tour).
+
+**Backlog** ([`exemples/backlog.json`](exemples/backlog.json)) : le fichier chargé depuis le menu contient le nom du projet (`projet`, facultatif) et la liste `fonctionnalites`, dans l'ordre du vote. Chaque fonctionnalité a un `id` unique, un `titre` et une `description` facultative :
+
+```json
+{
+  "projet": "Boutique en ligne",
+  "fonctionnalites": [
+    { "id": "F-01", "titre": "Créer un compte", "description": "Un visiteur crée un compte." },
+    { "id": "F-02", "titre": "Se connecter" }
+  ]
+}
+```
+
+Un backlog invalide est refusé avec un message qui donne la raison, sans planter l'application et sans perdre les joueurs déjà saisis : fichier introuvable (avec le chemin), JSON invalide (avec le numéro de ligne), backlog vide, fonctionnalité sans identifiant ou sans titre, identifiant en double.
 
 **Export final** ([`exemples/export-estimations.json`](exemples/export-estimations.json)) : quand toutes les fonctionnalités sont estimées, le bouton « Exporter les estimations (JSON) » enregistre la règle et, pour chaque fonctionnalité, son `id`, son `titre`, sa `description` (facultative) et sa `difficulte`.
 

@@ -18,4 +18,9 @@
         <ProjectReference Include="..\CAPI_CORE\CAPI_CORE.csproj" />
     </ItemGroup>
 
+    <!-- The example files are copied next to the tests, which check that they stay valid. -->
+    <ItemGroup>
+        <None Include="..\..\exemples\*.json" Link="exemples\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>

@@ -218,24 +218,16 @@ public static class GameStorage
         return names.Select(name => new Player(name)).ToList();
     }
 
+    // Same checks as a loaded backlog (US-04), shared through FeatureFileValidator.
     private static List<Feature> ReadFeatures(List<FeatureFile>? files)
     {
-        if (files is null || files.Count == 0)
+        string problem = FeatureFileValidator.FindProblem(files);
+        if (problem.Length > 0)
         {
-            throw new InvalidSaveFileException("La sauvegarde doit contenir au moins une fonctionnalité.");
+            throw new InvalidSaveFileException(problem);
         }
 
-        if (files.Any(feature => string.IsNullOrWhiteSpace(feature.Id) || string.IsNullOrWhiteSpace(feature.Title)))
-        {
-            throw new InvalidSaveFileException("Chaque fonctionnalité doit avoir un identifiant et un titre.");
-        }
-
-        if (files.Select(feature => feature.Id).Distinct(StringComparer.Ordinal).Count() != files.Count)
-        {
-            throw new InvalidSaveFileException("Deux fonctionnalités portent le même identifiant.");
-        }
-
-        return files.Select(feature => new Feature(feature.Id!, feature.Title!, feature.Description)).ToList();
+        return FeatureFileValidator.ToFeatures(files!);
     }
 
     private static List<KeyValuePair<Feature, Card>> ReadEstimates(List<EstimateFile>? files, List<Feature> features)

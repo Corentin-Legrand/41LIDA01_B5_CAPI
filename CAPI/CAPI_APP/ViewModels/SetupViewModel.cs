@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace CAPI_APP.ViewModels;
 
 /// <summary>
-/// Collects the players and the validation rule of a new game and starts it once the configuration is validated.
+/// Collects the players, the validation rule and the backlog of a new game and starts it once the configuration is validated.
 /// </summary>
 /// <remarks>
 /// Author: Corentin Legrand
@@ -19,7 +19,7 @@ public partial class SetupViewModel : ObservableObject
     private const int MinimumPlayerCount = 2;
 
     private readonly ObservableCollection<Player> players = new();
-    private readonly IReadOnlyList<Feature> features;
+    private IReadOnlyList<Feature> features;
 
     /// <summary>
     /// Gets or sets the nickname being typed for the next player to add.
@@ -60,6 +60,22 @@ public partial class SetupViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets a short sentence telling whether a backlog is loaded and how many features it holds.
+    /// </summary>
+    /// <remarks>
+    /// Author: Valentin Perroux
+    /// </remarks>
+    public string BacklogStatus
+    {
+        get
+        {
+            return features.Count == 0
+                ? "Aucun backlog chargé. Exemple fourni : exemples/backlog.json."
+                : $"{features.Count} fonctionnalité(s) à estimer, dans l'ordre du vote.";
+        }
+    }
+
+    /// <summary>
     /// Occurs when the animator validates the configuration and starts the game.
     /// </summary>
     public event EventHandler<GameSession>? GameStarted;
@@ -67,7 +83,7 @@ public partial class SetupViewModel : ObservableObject
     /// <summary>
     /// Initializes a new <see cref="SetupViewModel"/> with an empty list of players and the given backlog.
     /// </summary>
-    /// <param name="features">The features of the loaded backlog.</param>
+    /// <param name="features">The features of the backlog loaded before, or an empty list when none is loaded yet.</param>
     public SetupViewModel(IReadOnlyList<Feature> features)
     {
         this.features = features;
@@ -94,9 +110,37 @@ public partial class SetupViewModel : ObservableObject
         GameStarted?.Invoke(this, new GameSession(players, features, rule));
     }
 
+    /// <remarks>
+    /// Modified by: Valentin Perroux (a backlog must be loaded, US-03)
+    /// </remarks>
     private bool CanStartGame()
     {
-        return players.Count >= MinimumPlayerCount;
+        return players.Count >= MinimumPlayerCount && features.Count > 0;
+    }
+
+    /// <remarks>
+    /// Author: Valentin Perroux
+    /// </remarks>
+    [RelayCommand]
+    private void LoadBacklog()
+    {
+        try
+        {
+            string path = DialogService.AskPathToOpen("Charger un backlog");
+            features = BacklogStorage.LoadBacklog(path);
+            OnPropertyChanged(nameof(Features));
+            OnPropertyChanged(nameof(BacklogStatus));
+            StartGameCommand.NotifyCanExecuteChanged();
+        }
+        catch (OperationCanceledException)
+        {
+            // The user closed the dialog without choosing a file: the loaded backlog does not change.
+        }
+        catch (InvalidBacklogFileException exception)
+        {
+            // The players and the rule already chosen are kept, so the animator can load another file.
+            DialogService.ShowError($"Ce backlog ne peut pas être chargé : {exception.Message}.");
+        }
     }
 
     /// <remarks>
