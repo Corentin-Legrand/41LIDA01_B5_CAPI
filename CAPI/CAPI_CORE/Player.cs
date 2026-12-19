@@ -4,7 +4,7 @@ namespace CAPI_CORE;
 /// Represents a player taking part in a planning poker game.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public readonly struct Player : IEquatable<Player>
 {

@@ -9,7 +9,7 @@ namespace CAPI_TESTS;
 /// Tests named after a CA reuse its identifier; the others reuse the line number of the table.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public class RuleEngineTests
 {

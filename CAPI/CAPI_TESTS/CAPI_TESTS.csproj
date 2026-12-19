@@ -12,10 +12,20 @@
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
         <PackageReference Include="xunit" Version="2.9.2" />
         <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+        <!-- Collects the test coverage measured by the CI. -->
+        <PackageReference Include="coverlet.collector" Version="6.0.4">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\CAPI_CORE\CAPI_CORE.csproj" />
+    </ItemGroup>
+
+    <!-- The example files are copied next to the tests, which check that they stay valid. -->
+    <ItemGroup>
+        <None Include="..\..\exemples\*.json" Link="exemples\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

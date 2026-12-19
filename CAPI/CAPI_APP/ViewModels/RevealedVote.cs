@@ -6,7 +6,7 @@ namespace CAPI_APP.ViewModels;
 /// Represents the card played by a player, as shown on the reveal screen.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public readonly struct RevealedVote
 {

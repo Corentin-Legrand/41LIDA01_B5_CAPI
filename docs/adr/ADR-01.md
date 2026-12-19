@@ -2,7 +2,7 @@
 
 - **Date** : 2026-10-12
 - **Statut** : acceptée
-- **Auteurs** : Corentin Legrand, Valentin Perroux
+- **Auteurs** : A et B (binôme B05)
 - **Liens** : PR #1 (`setup_MVVM`), [conventions de code](../../CAPI/Conventions%20de%20code%20et%20bonnes%20pratiques.md), [AI_LOG](../../AI_LOG.md) (entrées du 2026-10-12)
 
 ## Contexte

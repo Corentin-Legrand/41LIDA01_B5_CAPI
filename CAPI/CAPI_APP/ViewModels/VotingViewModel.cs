@@ -8,7 +8,7 @@ namespace CAPI_APP.ViewModels;
 /// Lets each player of the game play a card in turn, without revealing the cards already played.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public partial class VotingViewModel : InGameViewModel
 {

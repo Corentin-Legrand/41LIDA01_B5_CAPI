@@ -4,7 +4,7 @@ namespace CAPI_CORE.Rules;
 /// Decision taken by the rule engine once the votes of a round are revealed.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public enum VoteOutcome
 {

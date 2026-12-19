@@ -7,7 +7,7 @@ namespace CAPI_TESTS;
 /// Tests of the timer limiting the discussion between the reveal of the votes and the next round (US-12).
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public class DiscussionTimerTests
 {

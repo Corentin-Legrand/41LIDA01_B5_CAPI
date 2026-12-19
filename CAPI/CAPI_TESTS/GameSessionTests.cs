@@ -8,7 +8,7 @@ namespace CAPI_TESTS;
 /// Tests of the configuration kept by a game session.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public class GameSessionTests
 {

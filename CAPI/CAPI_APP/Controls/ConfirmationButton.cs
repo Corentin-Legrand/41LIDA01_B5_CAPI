@@ -8,7 +8,7 @@ namespace CAPI_APP.Controls;
 /// A button that asks the user to confirm before executing its command.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public class ConfirmationButton : Button
 {

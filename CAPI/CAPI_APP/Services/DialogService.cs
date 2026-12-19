@@ -7,7 +7,7 @@ namespace CAPI_APP.Services;
 /// Shows the dialogs used by the view models: choosing a JSON file to write or to read, and informing the user.
 /// </summary>
 /// <remarks>
-/// Author: Valentin Perroux
+/// Author: B
 /// </remarks>
 public static class DialogService
 {

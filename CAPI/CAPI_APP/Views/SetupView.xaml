@@ -15,7 +15,7 @@
 
         <StackPanel Grid.Column="0">
             <TextBlock Text="Configuration de la partie" FontSize="22" FontWeight="Bold" />
-            <TextBlock Text="Saisissez le pseudo de chaque joueur, choisissez la règle, puis lancez la partie."
+            <TextBlock Text="Saisissez le pseudo de chaque joueur, choisissez la règle, chargez le backlog, puis lancez la partie."
                        Margin="0,4,0,20" Foreground="Gray" TextWrapping="Wrap" />
 
             <StackPanel Orientation="Horizontal">
@@ -57,7 +57,7 @@
 
             <Button Content="Lancer la partie" Command="{Binding StartGameCommand}"
                     Margin="0,20,0,0" Padding="12,8" HorizontalAlignment="Left" />
-            <TextBlock Text="La partie demande au moins deux joueurs." Margin="0,6,0,0" Foreground="Gray" />
+            <TextBlock Text="La partie demande au moins deux joueurs et un backlog chargé." Margin="0,6,0,0" Foreground="Gray" />
 
             <TextBlock Text="Partie interrompue par une pause café ?" FontWeight="Bold" Margin="0,24,0,4" />
             <Button Content="Reprendre une partie sauvegardée" Command="{Binding ResumeGameCommand}"
@@ -67,9 +67,11 @@
         </StackPanel>
 
         <StackPanel Grid.Column="2">
-            <TextBlock Text="Backlog chargé" FontSize="22" FontWeight="Bold" />
-            <TextBlock Text="Fonctionnalités à estimer, dans l'ordre du vote."
-                       Margin="0,4,0,20" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock Text="Backlog" FontSize="22" FontWeight="Bold" />
+            <TextBlock Text="{Binding BacklogStatus}"
+                       Margin="0,4,0,12" Foreground="Gray" TextWrapping="Wrap" />
+            <Button Content="Charger un backlog (JSON)" Command="{Binding LoadBacklogCommand}"
+                    Padding="12,8" HorizontalAlignment="Left" Margin="0,0,0,20" />
             <ItemsControl ItemsSource="{Binding Features}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>

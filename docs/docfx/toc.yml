@@ -1,0 +1,4 @@
+- name: Accueil
+  href: index.md
+- name: Code de la logique du jeu (CAPI_CORE)
+  href: api/

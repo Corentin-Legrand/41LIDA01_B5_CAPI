@@ -4,7 +4,7 @@ namespace CAPI_CORE;
 /// Represents a backlog feature to be estimated during a planning poker game.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public readonly struct Feature
 {

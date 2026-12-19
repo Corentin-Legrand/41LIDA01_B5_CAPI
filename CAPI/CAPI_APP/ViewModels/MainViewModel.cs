@@ -1,4 +1,3 @@
-using CAPI_APP.Mocks;
 using CAPI_CORE;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -8,10 +7,12 @@ namespace CAPI_APP.ViewModels;
 /// Drives the navigation between the screens of the application.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public partial class MainViewModel : ObservableObject
 {
+    private IReadOnlyList<Feature> lastBacklog = Array.Empty<Feature>();
+
     /// <summary>
     /// Gets the view model of the screen currently displayed.
     /// </summary>
@@ -19,18 +20,28 @@ public partial class MainViewModel : ObservableObject
     public partial ObservableObject CurrentViewModel { get; private set; }
 
     /// <summary>
-    /// Initializes a new <see cref="MainViewModel"/> showing the setup screen with the mock backlog loaded.
+    /// Initializes a new <see cref="MainViewModel"/> showing the setup screen, with no backlog loaded yet.
     /// </summary>
+    /// <remarks>
+    /// Modified by: B (the backlog is loaded from a JSON file, US-03)
+    /// </remarks>
     public MainViewModel()
     {
         CurrentViewModel = CreateSetup();
     }
 
+    // Back on the setup screen, the backlog of the last game stays loaded so it does not have to be chosen again.
     private SetupViewModel CreateSetup()
     {
-        SetupViewModel setup = new(BacklogMock.GetFeatures());
-        setup.GameStarted += (_, session) => ShowVoting(session);
+        SetupViewModel setup = new(lastBacklog);
+        setup.GameStarted += (_, session) => StartGame(session);
         return setup;
+    }
+
+    private void StartGame(GameSession session)
+    {
+        lastBacklog = session.Features;
+        ShowVoting(session);
     }
 
     private void ShowVoting(GameSession session)

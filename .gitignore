@@ -438,3 +438,11 @@ Desktop.ini
 
 # Local PowerShell cache created in the repository
 /Microsoft/Windows/PowerShell/ModuleAnalysisCache
+
+# DocFX : pages de l'API et site générés par la CI, jamais commités
+docs/docfx/api/
+docs/docfx/_site/
+
+# Couverture des tests générée par la CI
+coverage/
+coverage-report/

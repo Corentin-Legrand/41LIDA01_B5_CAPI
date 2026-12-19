@@ -4,7 +4,7 @@ namespace CAPI_CORE;
 /// Position of a revealed card among the values played in a round.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public enum VoteExtreme
 {

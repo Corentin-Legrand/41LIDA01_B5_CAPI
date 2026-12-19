@@ -5,7 +5,7 @@ namespace CAPI_CORE;
 /// and signals once that this time is up.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public class DiscussionTimer
 {

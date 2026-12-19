@@ -4,7 +4,7 @@ namespace CAPI_CORE;
 /// Represents a card of the planning poker deck.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public readonly struct Card : IEquatable<Card>
 {

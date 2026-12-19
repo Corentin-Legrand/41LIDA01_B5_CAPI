@@ -15,7 +15,7 @@ namespace CAPI_APP.ViewModels;
 /// counts it down and starts the next round on its own once it is up.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public partial class RevealViewModel : InGameViewModel
 {
@@ -77,7 +77,7 @@ public partial class RevealViewModel : InGameViewModel
     /// Gets a value indicating whether every player played the coffee card, so the game can be saved.
     /// </summary>
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     public bool IsCoffeeBreak
     {
@@ -88,7 +88,7 @@ public partial class RevealViewModel : InGameViewModel
     /// Gets a value indicating whether every feature of the backlog is estimated, so the estimates can be exported.
     /// </summary>
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     public bool IsBacklogEstimated
     {
@@ -216,7 +216,7 @@ public partial class RevealViewModel : InGameViewModel
     }
 
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     [RelayCommand]
     private void SaveGame()
@@ -239,7 +239,7 @@ public partial class RevealViewModel : InGameViewModel
     }
 
     /// <remarks>
-    /// Author: Valentin Perroux
+    /// Author: B
     /// </remarks>
     [RelayCommand]
     private void ExportEstimates()

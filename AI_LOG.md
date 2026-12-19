@@ -7,7 +7,7 @@
 
 | Outil | Modèle (si connu) | Mode (autocomplétion, chat, agent) |
 |---|---|---|
-| Claude Code | Claude Sonnet 5.5 | agent, avec validation humaine de chaque écriture de fichier et de chaque commande |
+| Claude Code | Claude Sonnet 5.5, puis Claude Opus 5.5 (US-12, US-13) | agent, avec validation humaine de chaque écriture de fichier et de chaque commande |
 | Claude (claude.ai) | Claude Opus 5.5 | agent |
 
 Fichier d'instructions pour agent versionné (`CLAUDE.md`, `AGENTS.md`...) : non. Nos conventions de code (`CAPI/Conventions de code et bonnes pratiques.md`) sont données à l'agent dans la demande.
@@ -65,21 +65,34 @@ Fichier d'instructions pour agent versionné (`CLAUDE.md`, `AGENTS.md`...) : non
 
 ### 2026-12-18 : Corrections de la revue de la PR #19 selon nos conventions de code (US-09, US-10, US-11)
 
-- **Demande (résumé fidèle)** : à partir de notre revue de la PR #19 et de notre document de conventions, corriger les problèmes relevés (fonctions qui renvoient un type nullable, `ReturnToSetup` passé en `protected`, auto-properties, `return` multiples, plusieurs classes `internal sealed` dans un seul fichier) et chercher leurs autres occurrences dans tout le code, sans toucher au fonctionnement métier ni aux tests unitaires ; puis, Valentin ayant poussé ses propres corrections de la revue sur la même branche, résoudre les conflits et vérifier les conventions sur le résultat fusionné.
+- **Demande (résumé fidèle)** : à partir de notre revue de la PR #19 et de notre document de conventions, corriger les problèmes relevés (fonctions qui renvoient un type nullable, `ReturnToSetup` passé en `protected`, auto-properties, `return` multiples, plusieurs classes `internal sealed` dans un seul fichier) et chercher leurs autres occurrences dans tout le code, sans toucher au fonctionnement métier ni aux tests unitaires ; puis, B ayant poussé ses propres corrections de la revue sur la même branche, résoudre les conflits et vérifier les conventions sur le résultat fusionné.
 - **Résultat** : modifié
-- **Ce que nous avons vérifié** : `dotnet build` sans avertissement et `dotnet test` (16 tests verts, aucun fichier de test modifié), avant et après la fusion. Essai à la main sous Windows : à compléter.
-- **Ce que nous avons changé ou rejeté, et pourquoi** : l'agent proposait de garder les classes du format JSON en `internal` ; nous avons choisi `public class`, comme le reste du projet, avec la documentation que la convention demande pour le code public. Pour la fusion avec les corrections de Valentin, nous avons gardé l'annulation des boîtes de dialogue par exception, mais retenu sa méthode protégée `RequestReturnToSetup` plutôt que l'appel de la commande proposé par l'agent, et son dossier `Storage/Files/` pour les classes JSON, qui restent publiques.
+- **Ce que nous avons vérifié** : `dotnet build` sans avertissement et `dotnet test` (16 tests verts, aucun fichier de test modifié), avant et après la fusion.
+- **Ce que nous avons changé ou rejeté, et pourquoi** : l'agent proposait de garder les classes du format JSON en `internal` ; nous avons choisi `public class`, comme le reste du projet, avec la documentation que la convention demande pour le code public. Pour la fusion avec les corrections de B, nous avons gardé l'annulation des boîtes de dialogue par exception, mais retenu sa méthode protégée `RequestReturnToSetup` plutôt que l'appel de la commande proposé par l'agent, et son dossier `Storage/Files/` pour les classes JSON, qui restent publiques.
 
-#US12 Chronomètre de discussion (Claude Code, Opus 5.5)
-Bien nous allons ajouter une nouvelle fonctionnalité dans ce projet d'app de planning poker, d'abord il faut ajouter une option pour sélectionner depuis l'écran d'accueil un chronomettre facultatif qui délimite une durée max de entre les votes (lors de l'écran présentations des résultats on affiche ce chronomètre). Quand le chrono atteint 0 on relance le vote comme si on avait cliqué sur continuer. Tu dois bien sur respecter les conventions de code et l'architecture du projet. et compléter le fichier AI_log.md. Tu faire passer (DoD) les tests unitaires correspondant a cette fonctionnalité
+### 2026-12-18 : Chronomètre de discussion facultatif entre les votes (US-12)
 
-Si le chrono expire pendant la confirmation « Retour au menu », le « Oui » ne fait plus rien. Voulez-vous que je corrige ce cas dans ConfirmationButton ? Oui, corrige-le
+- **Demande (résumé fidèle)** : ajouter dans l'écran d'accueil une option de chronomètre facultatif qui limite la durée de discussion entre deux votes, affiché sur l'écran de révélation ; à zéro, relancer le vote comme un clic sur « Continuer » ; respecter nos conventions de code et l'architecture du projet, écrire les tests unitaires correspondants (DoD) et compléter `AI_LOG.md`.
+- **Résultat** : modifié
+- **Ce que nous avons vérifié** : les tests du chronomètre (`DiscussionTimerTests`, `GameSessionTests`) passent dans la CI de la PR #23 ; relecture de la PR #23 par le copilote.
+- **Ce que nous avons changé ou rejeté, et pourquoi** : dans la première version, si le chronomètre expirait pendant la confirmation « Retour au menu », le bouton « Oui » ne faisait plus rien ; l'agent l'a signalé et nous avons demandé la correction dans `ConfirmationButton`.
 
-#US13 Joueurs aux votes extrêmes (Claude Code, Opus 5.5)
-Bien maintenant nous allons faire une autre fonctionnalité beaucoup plus simple qui consistera juste en  : apres un vote, sur l'écran de révélation des votes on colorie en bleu la (ou les) personnes et leurs cartes qui on voté pour la valeurs la plus faible et on fait de même pour la ou les personnes qui ont voté pour les plus grandes valeurs en rouge. Met également a jour le AI log.md
+### 2026-12-18 : Chargement du backlog JSON depuis le menu, avec message si le fichier est invalide (US-03, US-04)
+
+- **Demande (résumé fidèle)** : à partir du dépôt et de nos conventions de code, remplacer le backlog factice (`BacklogMock`) par le chargement d'un fichier JSON choisi dans le menu (US-03), et refuser un fichier invalide avec un message clair, sans planter l'application (US-04).
+- **Résultat** : accepté tel quel
+- **Ce que nous avons vérifié** : les 44 tests passent en local sous Windows et dans la CI de la PR #22, dont ceux des critères CA-03.1 à CA-03.4, CA-04.1 et CA-04.2.
+- **Ce que nous avons changé ou rejeté, et pourquoi** : rien à changer.
+
+### 2026-12-18 : Mise en couleur des votes extrêmes sur l'écran de révélation (US-13)
+
+- **Demande (résumé fidèle)** : sur l'écran de révélation, colorier en bleu le ou les joueurs (et leurs cartes) qui ont voté la valeur la plus faible, et en rouge ceux qui ont voté la plus forte ; mettre à jour `AI_LOG.md`.
+- **Résultat** : accepté tel quel
+- **Ce que nous avons vérifié** : les tests `ExtremeVotesTests` passent dans la CI de la PR #23 ; relecture de la PR #23 par le copilote.
+- **Ce que nous avons changé ou rejeté, et pourquoi** : rien à changer.
 
 ## Bilan (à compléter en séance 4, 3 lignes)
 
-- Nombre d'entrées et de propositions rejetées ou corrigées :
-- Tâches où l'IA a fait gagner du temps :
-- Tâches où l'IA a fait perdre du temps :
+- Nombre d'entrées et de propositions rejetées ou corrigées : 11 entrées ; 1 proposition rejetée (le premier squelette) et 7 corrigées, les 3 autres acceptées telles quelles.
+- Tâches où l'IA a fait gagner du temps : le code de production quand nous lui donnions un cadre précis (nos tests, nos conventions de code) : moteur de règles, sprint 2, chargement du backlog (US-03, US-04), refactoring de la PR #19, fichier initial de CI.
+- Tâches où l'IA a fait perdre du temps : le premier squelette (rejeté : Python, puis application console), les écarts à nos conventions dans le code du sprint 2 (corrigés après la revue de la PR #19) et une erreur de compilation à corriger nous-mêmes (CS0103).

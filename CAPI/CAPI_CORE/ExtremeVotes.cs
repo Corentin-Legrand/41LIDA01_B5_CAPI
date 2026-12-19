@@ -6,7 +6,7 @@ namespace CAPI_CORE;
 /// and no card is at an extreme when every value played is the same.
 /// </summary>
 /// <remarks>
-/// Author: Corentin Legrand
+/// Author: A
 /// </remarks>
 public class ExtremeVotes
 {
