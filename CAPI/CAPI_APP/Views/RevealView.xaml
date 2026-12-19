@@ -123,7 +123,18 @@
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <TextBlock Text="Fin de la partie – estimations validées" FontSize="18" FontWeight="Bold" />
+                <TextBlock FontSize="18" FontWeight="Bold">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="Fin de la partie – estimations validées" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCoffeeBreak}" Value="True">
+                                    <Setter Property="Text" Value="Partie interrompue – sauvegardez-la pour la reprendre plus tard depuis le menu" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                     <Button Content="Sauvegarder la partie (JSON)" Command="{Binding SaveGameCommand}" Padding="12,8"
                             Visibility="{Binding IsCoffeeBreak, Converter={StaticResource BooleanToVisibilityConverter}}" />
